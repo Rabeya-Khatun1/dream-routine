@@ -1,0 +1,43 @@
+/**
+ * NEW FILE — /api/dreams
+ * GET: list all dreams
+ * POST: create a new dream
+ */
+import { NextResponse } from "next/server";
+import { mongooseConnect } from "@/lib/mongoose";
+import Dream from "@/lib/models/Dream";
+
+export async function GET() {
+  try {
+    await mongooseConnect();
+    const dreams = await Dream.find({}).sort({ createdAt: -1 }).lean();
+    return NextResponse.json({ data: dreams });
+  } catch (e) {
+    console.error("GET /api/dreams error", e);
+    return NextResponse.json({ data: [], error: "Failed to fetch dreams" }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    await mongooseConnect();
+    const body = await request.json();
+    const { title, description, priority, deadline } = body;
+
+    if (!title || typeof title !== "string" || title.trim().length === 0) {
+      return NextResponse.json({ error: "Title is required" }, { status: 400 });
+    }
+
+    const dream = await Dream.create({
+      title: title.trim(),
+      description: description?.trim(),
+      priority: priority || "medium",
+      deadline: deadline ? new Date(deadline) : undefined,
+    });
+
+    return NextResponse.json({ data: dream }, { status: 201 });
+  } catch (e) {
+    console.error("POST /api/dreams error", e);
+    return NextResponse.json({ error: "Failed to create dream" }, { status: 500 });
+  }
+}
