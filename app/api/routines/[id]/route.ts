@@ -24,11 +24,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     // Award/deduct coin when completion status changes
     if ("completed" in body) {
+      
       const amount = body.completed ? 1 : -1;
       const reason = body.completed
+      
         ? `Completed routine: ${routine.title}`
         : `Missed routine: ${routine.title}`;
-      await CoinLedger.create({ amount, reason, routineId: id });
+        await CoinLedger.create({
+    userId: "demo-user-1",          // 👈 এখানে add কর
+     transactionType: body.completed ? "credit" : "debit", 
+    amount,
+    reason,
+    routineId: id,
+  });
     }
 
     return NextResponse.json({ data: routine });

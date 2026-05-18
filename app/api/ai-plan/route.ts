@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { mongooseConnect } from "@/lib/mongoose";
 import AIPlan from "@/lib/models/AIPlan";
 import Dream from "@/lib/models/Dream";
+import mongoose from "mongoose";
 
 function generateMockPlan(dreamTitle: string) {
   const t = dreamTitle.toLowerCase();
@@ -61,7 +62,6 @@ Return ONLY valid JSON with this exact shape:
   const content = json.choices?.[0]?.message?.content || "";
   return JSON.parse(content);
 }
-
 export async function POST(request: Request) {
   try {
     await mongooseConnect();
@@ -87,6 +87,7 @@ export async function POST(request: Request) {
     }
 
     const plan = await AIPlan.create({
+      userId: "demo-user-1",
       dreamId: dreamId || new (await import("mongoose")).default.Types.ObjectId(),
       dreamTitle,
       ...planData,

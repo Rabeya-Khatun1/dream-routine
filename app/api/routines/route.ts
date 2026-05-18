@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     }
 
     const routine = await Routine.create({
+       userId: "demo-user-1",
       title: title.trim(),
       description: description?.trim(),
       duration: duration ? Number(duration) : undefined,

@@ -29,12 +29,13 @@ export async function POST(request: Request) {
     }
 
     const dream = await Dream.create({
+       userId: body.userId || "demo-user-1",
       title: title.trim(),
       description: description?.trim(),
       priority: priority || "medium",
       deadline: deadline ? new Date(deadline) : undefined,
     });
-
+console.log("CREATED DREAM:", dream);
     return NextResponse.json({ data: dream }, { status: 201 });
   } catch (e) {
     console.error("POST /api/dreams error", e);
