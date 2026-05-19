@@ -32,7 +32,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         : `Missed routine: ${routine.title}`;
         await CoinLedger.create({
     userId: "demo-user-1",          // 👈 এখানে add কর
-     transactionType: body.completed ? "credit" : "debit", 
+     transactionType: body.completed ? "earn" : "spend",
     amount,
     reason,
     routineId: id,

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const CreateDreamSchema = z.object({
   title: z
-    .string({ required_error: "Title is required" })
+    .string()
     .trim()
     .min(1, "Title cannot be empty")
     .max(200, "Title must be 200 characters or fewer"),

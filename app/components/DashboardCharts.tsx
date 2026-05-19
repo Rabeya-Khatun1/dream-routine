@@ -72,9 +72,11 @@ export default function DashboardCharts({ days = 30 }: { days?: number }) {
         }
       })
       .catch((e) => {
-        console.warn("Dashboard data fetch failed", e);
-        if (mounted) setError(String(e));
-        if (mounted) setData(generateMockData(days));
+    if (e.name === "AbortError") return; // 👈 ignore
+
+  console.warn("Dashboard data fetch failed", e);
+  if (mounted) setError(String(e));
+  if (mounted) setData(generateMockData(days));
       })
       .finally(() => mounted && setLoading(false));
 
