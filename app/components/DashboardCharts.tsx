@@ -43,7 +43,13 @@ export function computeMetrics(data: DataPoint[]) {
   return { completionRate, productivityScore };
 }
 
-export default function DashboardCharts({ days = 30 }: { days?: number }) {
+export default function DashboardCharts({
+  days = 30,
+  data,
+}: {
+  days?: number;
+  data?: DataPoint[];
+}){
   const [width, setWidth] = useState<number>(typeof window !== "undefined" ? window.innerWidth : 1024);
   useEffect(() => {
     const onResize = () => setWidth(window.innerWidth);
@@ -52,36 +58,6 @@ export default function DashboardCharts({ days = 30 }: { days?: number }) {
   }, []);
 
   const isMobile = width < 640;
-
-  const [data, setData] = useState<DataPoint[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    const controller = new AbortController();
-    setLoading(true);
-    fetch(`/api/dashboard/data?days=${days}`, { signal: controller.signal })
-      .then((res) => res.json())
-      .then((json) => {
-        if (!mounted) return;
-        if (json && Array.isArray(json.data)) {
-          setData(json.data);
-        } else {
-          setData(generateMockData(days));
-        }
-      })
-      .catch((e) => {
-    if (e.name === "AbortError") return; // 👈 ignore
-
-  console.warn("Dashboard data fetch failed", e);
-  if (mounted) setError(String(e));
-  if (mounted) setData(generateMockData(days));
-      })
-      .finally(() => mounted && setLoading(false));
-
-    return () => { mounted = false; controller.abort(); };
-  }, [days]);
 
   const data30 = data || generateMockData(days);
   const data7 = (data30 && data30.slice(-7)) || generateMockData(7);
