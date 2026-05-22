@@ -22,7 +22,7 @@ export default function NavBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+    <nav className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
       <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide bg-white/40 dark:bg-white/[0.04] border border-black/[.06] dark:border-white/[.06] rounded-xl p-1 backdrop-blur-md">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
