@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { generateMockData } from "../../../components/DashboardCharts";
 import { mongooseConnect } from "@/lib/mongoose";
 
 export async function GET(request: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const url = new URL(request.url);
   const daysParam = url.searchParams.get("days") || "30";
   const days = Math.max(7, Math.min(365, Number(daysParam) || 30));

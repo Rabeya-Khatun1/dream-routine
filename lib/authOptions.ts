@@ -46,4 +46,19 @@ export const authOptions: AuthOptions = {
     signIn: "/login",
     error: "/login?error=true",
   },
+  callbacks: {
+  async jwt({ token, user }) {
+    if (user) {
+      token.id = user.id; // 👈 save user id
+    }
+    return token;
+  },
+
+  async session({ session, token }) {
+    if (session.user) {
+      session.user.id = token.id as string; // 👈 session এ পাঠাচ্ছে
+    }
+    return session;
+  },
+}
 };

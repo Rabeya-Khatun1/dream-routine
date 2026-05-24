@@ -5,6 +5,8 @@
  * Falls back to a curated pool if no logs exist.
  */
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { mongooseConnect } from "@/lib/mongoose";
 import DailyLog from "@/lib/models/DailyLog";
 
@@ -32,10 +34,16 @@ export async function GET() {
   try {
     await mongooseConnect();
 
-    // Get last 7 days of logs to personalize
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Get last 7 days of logs to personalize (scoped to this user)
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const recentLogs = await DailyLog.find({
+      userId: session.user.id,
       date: { $gte: sevenDaysAgo.toISOString().slice(0, 10) },
     })
       .sort({ date: -1 })

@@ -5,6 +5,8 @@
  * Saves the plan to the AIPlan collection and links it to the dream.
  */
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { mongooseConnect } from "@/lib/mongoose";
 import AIPlan from "@/lib/models/AIPlan";
 import Dream from "@/lib/models/Dream";
@@ -65,6 +67,12 @@ Return ONLY valid JSON with this exact shape:
 export async function POST(request: Request) {
   try {
     await mongooseConnect();
+
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { dreamId, dreamTitle } = body;
 
@@ -87,7 +95,7 @@ export async function POST(request: Request) {
     }
 
     const plan = await AIPlan.create({
-      userId: "demo-user-1",
+      userId: session.user.id, // ✅ real user ID from session
       dreamId: dreamId || new (await import("mongoose")).default.Types.ObjectId(),
       dreamTitle,
       ...planData,
@@ -96,7 +104,10 @@ export async function POST(request: Request) {
 
     // Link plan back to dream if dreamId provided
     if (dreamId) {
-      await Dream.findByIdAndUpdate(dreamId, { aiPlanId: plan._id });
+      await Dream.findOneAndUpdate(
+        { _id: dreamId, userId: session.user.id },
+        { aiPlanId: plan._id }
+      );
     }
 
     return NextResponse.json({ data: plan }, { status: 201 });

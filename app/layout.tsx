@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "./components/Header";
-import NavBar from "./components/NavBar";
-import NotificationService from "./components/NotificationService";
+import Providers from "./provider";
+import AppShell from "./components/AppShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,17 +21,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-gradient-to-b from-white to-zinc-50 dark:from-[#06121a] dark:to-[#000000] transition-colors duration-500">
-        <NotificationService />
-        <Header />
-        <NavBar />
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {children}
-        </main>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-linear-to-b from-white to-zinc-50 dark:from-[#06121a] dark:to-[#000000] transition-colors duration-500">
+        {/*
+          Providers wraps everything with SessionProvider.
+          AppShell is a client component — it reads useSession() which is
+          instantly updated by SessionProvider after signIn(), so Header and
+          NavBar appear without any page refresh.
+        */}
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@
  */
 "use client";
 import React from "react";
+import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GiDreamCatcher, GiCoinsPile } from "react-icons/gi";
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
 
 export default function NavBar() {
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   return (
     <nav className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
@@ -41,6 +43,17 @@ export default function NavBar() {
             </Link>
           );
         })}
+        {session?.user && (
+  <div className="flex items-center gap-3 ml-3">
+    <img
+      src={`https://ui-avatars.com/api/?name=${session.user.name}`}
+      className="w-8 h-8 rounded-full"
+    />
+    <button onClick={() => signOut()} className="text-sm">
+      Logout
+    </button>
+  </div>
+)}
       </div>
     </nav>
   );

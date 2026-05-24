@@ -5,14 +5,22 @@
  * DELETE: remove dream
  */
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { mongooseConnect } from "@/lib/mongoose";
 import Dream from "@/lib/models/Dream";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     await mongooseConnect();
+
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    const dream = await Dream.findById(id).lean();
+    const dream = await Dream.findOne({ _id: id, userId: session.user.id }).lean();
     if (!dream) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ data: dream });
   } catch (e) {
@@ -23,6 +31,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     await mongooseConnect();
+
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const body = await request.json();
     const allowed = ["title", "description", "priority", "deadline", "aiPlanId"];
@@ -30,7 +44,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     for (const key of allowed) {
       if (key in body) update[key] = body[key];
     }
-    const dream = await Dream.findByIdAndUpdate(id, update, { new: true }).lean();
+    // Scope update to the authenticated user's dream
+    const dream = await Dream.findOneAndUpdate(
+      { _id: id, userId: session.user.id },
+      update,
+      { new: true }
+    ).lean();
     if (!dream) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ data: dream });
   } catch (e) {
@@ -41,8 +60,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     await mongooseConnect();
+
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    await Dream.findByIdAndDelete(id);
+    // Only delete if it belongs to the authenticated user
+    await Dream.findOneAndDelete({ _id: id, userId: session.user.id });
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: "Failed to delete dream" }, { status: 500 });
