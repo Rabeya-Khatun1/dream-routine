@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginForm() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -111,6 +112,7 @@ export default function LoginForm() {
             >
               {loading ? "Signing in…" : "Sign In"}
             </button>
+             <p>New to our platform? <Link className='text-amber-200' href="/register">Sign Up</Link></p>
           </form>
         </div>
       </div>
